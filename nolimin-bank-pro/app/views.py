@@ -25,14 +25,7 @@ def payments():
     if request.method=="POST":
         action=request.form.get("action")
         if action=="topup":
-            try:
-                amount=Decimal(request.form.get("amount","0")).quantize(Decimal("0.01"))
-                if amount<=0 or amount>100000: raise ValueError()
-                account.balance += amount
-                db.session.add(Transaction(account_id=account.id,kind="credit",amount=amount,description="Демо-пополнение"))
-                db.session.add(Activity(actor=current_user.username,action=f"Демо-пополнение: {amount} EUR"))
-                db.session.commit(); flash("Демо-баланс пополнен.","success")
-            except Exception: db.session.rollback(); flash("Некорректная сумма.","error")
+            flash("Пополнение виртуального баланса доступно только администратору.", "error")
         elif action=="transfer":
             try:
                 amount=Decimal(request.form.get("amount","0")).quantize(Decimal("0.01"))
@@ -41,8 +34,8 @@ def payments():
                 account.balance-=amount; recipient.balance+=amount
                 db.session.add(Transaction(account_id=account.id,kind="debit",amount=amount,description="Перевод на "+recipient.number))
                 db.session.add(Transaction(account_id=recipient.id,kind="credit",amount=amount,description="Входящий перевод"))
-                db.session.add(Activity(actor=current_user.username,action=f"Демо-перевод: {amount} EUR"))
-                db.session.commit(); flash("Демонстрационный перевод выполнен.","success")
+                db.session.add(Activity(actor=current_user.username,action=f"Внутренний перевод: {amount} EUR"))
+                db.session.commit(); flash("Внутренний перевод выполнен.","success")
             except Exception: db.session.rollback(); flash("Не удалось выполнить перевод. Проверьте счёт и сумму.","error")
         return redirect(url_for("views.payments"))
     return render_template("payments.html", account=account)
@@ -54,7 +47,7 @@ def cards():
         account=current_user.accounts[0]
         card=BankCard(user_id=current_user.id,account_id=account.id,holder=current_user.full_name,last4=secrets.randbelow(9000)+1000)
         db.session.add(card); db.session.add(Activity(actor=current_user.username,action="Создана виртуальная карта")); db.session.commit()
-        flash("Виртуальная демо-карта создана.","success")
+        flash("Виртуальная карта создана.","success")
         return redirect(url_for("views.cards"))
     return render_template("cards.html",cards=BankCard.query.filter_by(user_id=current_user.id).all())
 

@@ -36,9 +36,9 @@ def create_user():
         flash("Проверьте данные пользователя.","error")
     else:
         u=User(username=username,full_name=name,email=f"{username}@demo.local")
-        u.set_password(password); u.accounts.append(Account(number="NL-"+secrets.token_hex(5).upper(),balance=500))
+        u.set_password(password); u.accounts.append(Account(number="NL-"+secrets.token_hex(5).upper(),balance=0))
         db.session.add(u); db.session.add(Activity(actor=current_user.username,action=f"Создан пользователь {username}")); db.session.commit()
-        flash("Тестовый пользователь создан.","success")
+        flash("Аккаунт участника создан.","success")
     return redirect(url_for("admin.dashboard"))
 
 @bp.route("/users/<int:uid>/toggle",methods=["POST"])
@@ -68,4 +68,31 @@ def settings():
     s.notifications=bool(request.form.get("notifications"))
     db.session.add(Activity(actor=current_user.username,action="Изменены настройки банка")); db.session.commit()
     flash("Настройки сохранены.","success")
+    return redirect(url_for("admin.dashboard"))
+
+@bp.route("/users/<int:uid>/balance", methods=["POST"])
+@admin_required
+def adjust_balance(uid):
+    u = db.get_or_404(User, uid)
+    account = u.accounts[0] if u.accounts else None
+    try:
+        amount = Decimal(request.form.get("amount", "0")).quantize(Decimal("0.01"))
+        action = request.form.get("action")
+        if account is None or amount <= 0 or amount > Decimal("1000000"):
+            raise ValueError()
+        if action == "credit":
+            account.balance += amount
+            kind, desc = "credit", "Начисление администратором"
+        elif action == "debit" and amount <= account.balance:
+            account.balance -= amount
+            kind, desc = "debit", "Списание администратором"
+        else:
+            raise ValueError()
+        db.session.add(Transaction(account_id=account.id, kind=kind, amount=amount, description=desc))
+        db.session.add(Activity(actor=current_user.username, action=f"Изменён баланс {u.username}: {amount} EUR"))
+        db.session.commit()
+        flash("Виртуальный баланс обновлён.", "success")
+    except Exception:
+        db.session.rollback()
+        flash("Не удалось изменить баланс. Проверьте сумму и остаток.", "error")
     return redirect(url_for("admin.dashboard"))

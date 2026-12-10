@@ -20,24 +20,8 @@ def login():
 
 @bp.route("/register", methods=["GET","POST"])
 def register():
-    if request.method == "POST":
-        username=request.form.get("username","").strip().lower()
-        name=request.form.get("name","").strip()
-        password=request.form.get("password","")
-        if len(username)<3 or len(name)<2 or len(password)<10:
-            flash("Проверьте поля: логин от 3 символов, пароль от 10.", "error")
-        elif User.query.filter_by(username=username).first():
-            flash("Такой логин уже занят.", "error")
-        else:
-            from app.models import Account
-            import secrets
-            user=User(username=username, full_name=name, email=f"{username}@demo.local")
-            user.set_password(password)
-            user.accounts.append(Account(number="NL-"+secrets.token_hex(5).upper(), balance=1000))
-            db.session.add(user); db.session.commit()
-            flash("Демо-аккаунт создан. Войдите в систему.", "success")
-            return redirect(url_for("auth.login"))
-    return render_template("register.html")
+    flash("Регистрация закрыта. Доступ выдаёт администратор.", "error")
+    return redirect(url_for("auth.login"))
 
 @bp.route("/logout", methods=["POST"])
 def logout():

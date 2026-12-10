@@ -36,3 +36,12 @@ docker compose up --build
 
 ## Важные ограничения и безопасность
 Это учебный проект, не настоящий банк. Балансы и карты виртуальные. Вводите только вымышленные данные. Для реального публичного размещения замените admin/admin, установите случайный SECRET_KEY, включите HTTPS и COOKIE_SECURE=1, добавьте rate limiting, MFA, миграции Alembic, полноценный аудит, CSP/security headers, резервные копии, тесты, блокировки строк БД для конкурентных операций и защиту от CSRF для всех изменяющих запросов. Админ-маршруты уже проверяют роль на сервере; скрытие ссылок в интерфейсе не является механизмом авторизации.
+
+
+## Private members mode
+- Public registration is disabled; the administrator creates member accounts.
+- New members start with zero virtual balance.
+- Only the administrator can credit or debit virtual balances.
+- Member-to-member transfers are internal virtual ledger entries, not real payments.
+- Legacy sample user `demo` and its sample transactions/cards are removed at startup.
+- Configure `SECRET_KEY` and `ADMIN_PASSWORD` (at least 12 characters) in Render Environment. Initial owner login is `admin`; password is `ADMIN_PASSWORD`. Existing deployments with an old admin record should change its password before inviting members.
