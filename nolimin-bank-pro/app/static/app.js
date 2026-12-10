@@ -1,0 +1,3 @@
+function toggleBalance(){const el=document.getElementById('balance');if(!el)return;const hidden=el.dataset.hidden==='1';if(hidden){el.textContent=el.dataset.value;el.dataset.hidden='0'}else{el.dataset.value=el.textContent;el.textContent='••••••••';el.dataset.hidden='1'}}
+function filterRows(inputId,bodyId){const q=document.getElementById(inputId).value.toLowerCase();document.querySelectorAll('#'+bodyId+' tr').forEach(row=>row.style.display=row.innerText.toLowerCase().includes(q)?'':'none')}
+document.querySelectorAll('.goldbtn,.tiny').forEach(btn=>btn.addEventListener('pointerdown',()=>{btn.style.transform='scale(.98)';setTimeout(()=>btn.style.transform='',130)}));

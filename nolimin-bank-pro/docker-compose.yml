@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: nolimin
+      POSTGRES_USER: nolimin
+      POSTGRES_PASSWORD: nolimin_dev
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nolimin -d nolimin"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  web:
+    build: .
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-local-demo-change-this-secret}
+      DATABASE_URL: postgresql+psycopg://nolimin:nolimin_dev@db:5432/nolimin
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+    ports: ["8000:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:
