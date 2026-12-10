@@ -23,7 +23,7 @@ class Account(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     number = db.Column(db.String(40), unique=True, nullable=False)
     balance = db.Column(db.Numeric(14,2), default=0, nullable=False)
-    currency = db.Column(db.String(3), default="EUR")
+    currency = db.Column(db.String(3), default="RUB")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 class BankCard(db.Model):
@@ -54,6 +54,6 @@ class Activity(db.Model):
 class Setting(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     bank_name = db.Column(db.String(80), default="NOLIMIN BANK")
-    currency = db.Column(db.String(3), default="EUR")
+    currency = db.Column(db.String(3), default="RUB")
     accent = db.Column(db.String(12), default="#c9a96e")
     notifications = db.Column(db.Boolean, default=True)

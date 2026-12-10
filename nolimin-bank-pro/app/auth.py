@@ -18,9 +18,9 @@ def login():
         flash("Неверный логин или пароль либо аккаунт отключён.", "error")
     return render_template("login.html")
 
-@bp.route("/register", methods=["GET","POST"])
+@bp.route("/register", methods=["GET", "POST"])
 def register():
-    flash("Регистрация закрыта. Доступ выдаёт администратор.", "error")
+    flash("Регистрация закрыта. Получите доступ у администратора.", "error")
     return redirect(url_for("auth.login"))
 
 @bp.route("/logout", methods=["POST"])

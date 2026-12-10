@@ -25,7 +25,14 @@ def payments():
     if request.method=="POST":
         action=request.form.get("action")
         if action=="topup":
-            flash("Пополнение виртуального баланса доступно только администратору.", "error")
+            try:
+                amount=Decimal(request.form.get("amount","0")).quantize(Decimal("0.01"))
+                if amount<=0 or amount>100000: raise ValueError()
+                account.balance += amount
+                db.session.add(Transaction(account_id=account.id,kind="credit",amount=amount,description="Внутреннее начисление"))
+                db.session.add(Activity(actor=current_user.username,action=f"Внутреннее начисление: {amount} RUB"))
+                db.session.commit(); flash("Виртуальный баланс пополнен.","success")
+            except Exception: db.session.rollback(); flash("Некорректная сумма.","error")
         elif action=="transfer":
             try:
                 amount=Decimal(request.form.get("amount","0")).quantize(Decimal("0.01"))
@@ -34,7 +41,7 @@ def payments():
                 account.balance-=amount; recipient.balance+=amount
                 db.session.add(Transaction(account_id=account.id,kind="debit",amount=amount,description="Перевод на "+recipient.number))
                 db.session.add(Transaction(account_id=recipient.id,kind="credit",amount=amount,description="Входящий перевод"))
-                db.session.add(Activity(actor=current_user.username,action=f"Внутренний перевод: {amount} EUR"))
+                db.session.add(Activity(actor=current_user.username,action=f"Внутренний перевод: {amount} RUB"))
                 db.session.commit(); flash("Внутренний перевод выполнен.","success")
             except Exception: db.session.rollback(); flash("Не удалось выполнить перевод. Проверьте счёт и сумму.","error")
         return redirect(url_for("views.payments"))
